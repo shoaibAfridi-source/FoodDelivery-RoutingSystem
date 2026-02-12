@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FoodieExpress Peshawar - Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-red-600 p-5 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto text-center">
+            <h1 class="text-3xl font-black italic tracking-tighter">FoodieExpress <span class="text-yellow-400 font-bold ml-2">PESHAWAR</span></h1>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-12">
+        <h2 class="text-4xl font-black text-center mb-12 text-gray-800 uppercase tracking-tighter italic">Peshawar Fast Food Special</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            <script>
+                const dishes = [
+                    {n: "Zinger Burger", p: 450, i: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"},
+                    {n: "Pepperoni Pizza", p: 1200, i: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400"},
+                    {n: "Loaded Fries", p: 350, i: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400"},
+                    {n: "Club Sandwich", p: 400, i: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400"},
+                    {n: "Grilled Wings", p: 550, i: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=400"},
+                    {n: "Cheese Pasta", p: 650, i: "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=400"}
+                ];
+                
+                document.write(dishes.map(d => `
+                    <div class="bg-white rounded-3xl shadow-xl overflow-hidden hover:scale-105 transition transform duration-300">
+                        <img src="${d.i}" class="w-full h-52 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold">${d.n}</h3>
+                            <p class="text-red-600 font-black text-2xl mt-2">Rs. ${d.p}</p>
+                            <button onclick="localStorage.setItem('selectedItem', '${d.n}'); window.location.href='/apply.html'" 
+                                class="w-full mt-4 bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-black transition uppercase">Order Now</button>
+                        </div>
+                    </div>
+                `).join(''));
+            </script>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peshawar Live Tracking - FoodieExpress</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 500px; width: 100%; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .pulsing-dot { position: relative; }
+        .pulsing-dot::after {
+            content: ''; width: 15px; height: 15px; background: #ef4444; 
+            position: absolute; border-radius: 50%; animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(3); opacity: 0; } }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <nav class="bg-red-600 p-5 shadow-2xl text-white">
+        <div class="container mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-black italic tracking-tighter">FoodieExpress</h1>
+                <p class="text-xs font-bold uppercase tracking-widest text-red-200">Peshawar Delivery Zone</p>
+            </div>
+            <div class="hidden md:block bg-red-700 px-4 py-2 rounded-full border border-red-400">
+                <span class="text-xs font-bold animate-pulse text-white">● LIVE GPS ACTIVE</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6 grid lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-1 space-y-6">
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border-t-[12px] border-red-600">
+                <h3 class="text-gray-400 text-xs font-black uppercase tracking-widest mb-4">Tracking Order</h3>
+                <div id="orderDetails" class="space-y-4">
+                    <p class="text-sm text-gray-500 italic">Searching Peshawar database...</p>
+                </div>
+            </div>
+
+            <div class="bg-black text-white p-6 rounded-[2.5rem] shadow-xl">
+                <h4 class="font-bold text-red-500 mb-2 uppercase text-xs tracking-widest">Peshawar Hub Status</h4>
+                <p class="text-lg font-bold">Rider: Khan Saab</p>
+                <p class="text-sm text-gray-400 mt-2 italic">Routing via University Road / Khyber Road for fastest delivery.</p>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2">
+            <div id="map"></div>
+            <div class="mt-4 flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <span class="text-sm font-bold text-gray-700">📍 Real-time GPS: Peshawar, KP</span>
+                <span class="text-red-600 font-black text-lg">ETA: 14 MINS</span>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // 1. Peshawar Coordinates (City Center)
+        const pesh_lat = 34.0151;
+        const pesh_lng = 71.5249;
+
+        // 2. Map Initialize
+        var map = L.map('map').setView([pesh_lat, pesh_lng], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© Peshawar City Map'
+        }).addTo(map);
+
+        // 3. Custom Rider Icon (Bike)
+        var riderIcon = L.icon({
+            iconUrl: 'https://cdn-icons-png.flaticon.com/512/2972/2972185.png',
+            iconSize: [45, 45],
+            popupAnchor: [0, -20]
+        });
+
+        var marker = L.marker([pesh_lat, pesh_lng], {icon: riderIcon}).addTo(map)
+                      .bindPopup("<b>Rider: Khan Saab</b><br>Moving in Peshawar").openPopup();
+
+        // 4. Fetch Order from Peshawar Backend
+        async function fetchPeshawarOrder() {
+            try {
+                const response = await fetch('/api/get_latest_order');
+                const data = await response.json();
+
+                const detailsDiv = document.getElementById('orderDetails');
+                if (data.name) {
+                    detailsDiv.innerHTML = `
+                        <div class="border-b pb-4">
+                            <h2 class="text-2xl font-black text-gray-800">${data.name}</h2>
+                            <p class="text-xs text-red-500 font-bold uppercase tracking-widest">${data.city || 'Peshawar'}</p>
+                        </div>
+                        <div class="space-y-2 mt-4">
+                            <p class="text-sm font-medium"><b>Dish:</b> <span class="text-red-600">${data.dish}</span></p>
+                            <p class="text-sm"><b>Phone:</b> ${data.phone}</p>
+                            <p class="text-sm"><b>Address:</b> ${data.address}</p>
+                        </div>
+                        <div class="mt-6 p-4 bg-green-50 border border-green-200 rounded-2xl text-center">
+                            <p class="text-xs font-bold text-green-700 uppercase">Status</p>
+                            <p class="text-xl font-black text-green-800">ON THE WAY</p>
+                        </div>
+                    `;
+                } else {
+                    detailsDiv.innerHTML = "<p class='text-red-500 font-bold'>No active orders found in Peshawar.</p>";
+                }
+            } catch (error) {
+                console.error("DB Connection Error");
+            }
+        }
+
+        // 5. Simulate Movement in Peshawar
+        let lat = pesh_lat;
+        let lng = pesh_lng;
+        setInterval(() => {
+            // Simulated traffic movement
+            lat += (Math.random() - 0.5) * 0.001;
+            lng += (Math.random() - 0.5) * 0.001;
+            marker.setLatLng([lat, lng]);
+        }, 4000);
+
+        fetchPeshawarOrder();
+    </script>
+</body>
+</html>
